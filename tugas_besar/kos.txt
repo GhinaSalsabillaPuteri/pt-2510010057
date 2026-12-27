@@ -1,0 +1,5 @@
+101 650000 24321 Rahmat Hidayat
+102 650000 24323 Siti Aminah
+103 800000 24321 M. Fikri Ansari
+201 900000 24323 Nor Halimah
+202 900000 0 -

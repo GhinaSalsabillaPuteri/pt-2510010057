@@ -22,7 +22,6 @@ Satu struct `Kamar` per kamar, disimpan dalam larik `daftar[MAKS]` (MAKS = 30) d
 | `penghuni` | `string` | nama penghuni; `-` jika kosong | ya |
 
 Format satu baris berkas: `nomor tarif lunasSampai penghuni`
-Berkas baru dipakai pada Pertemuan 16.
 Contoh: `101 650000 24321 Rahmat Hidayat` (24321 berarti lunas sampai 10/2026).
 
 Aturan tagihan: sewa dibayar di awal bulan, jadi bulan yang diperiksa ikut dihitung.
@@ -32,7 +31,7 @@ Tunggakan = bulan diperiksa - `lunasSampai` (minimal 0).
 
 ```
 main
- |- muatDaftar            (tahap 3)
+ |- muatDaftar            (tahap 3, Pertemuan 16)
  |    |- cariKamar
  |- bacaBulat
  |- tampilkanKamar

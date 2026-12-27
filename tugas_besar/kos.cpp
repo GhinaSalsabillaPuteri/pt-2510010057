@@ -2,8 +2,10 @@
 // Bulan disimpan sebagai satu angka (tahun * 12 + bulan - 1), sehingga
 // lama tunggakan cukup dihitung dengan pengurangan.
 #include <cstdlib>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <sstream>
 #include <string>
 
 using namespace std;
@@ -230,24 +232,72 @@ void daftarMenunggak(const Kamar daftar[], int jumlah) {
     }
 }
 
-// Tahap 3: masih stub, dirinci pada versi akhir.
+// Fitur tambahan: penghuni pindah, sisa tagihan ditampilkan dulu.
 void kosongkanKamar(Kamar daftar[], int jumlah) {
-    (void)daftar;
-    (void)jumlah;
-    cout << "[belum dirinci] kosongkanKamar\n";
+    int p = cariKamar(daftar, jumlah, bacaBulat("Nomor kamar", 1, 999));
+    if (p == -1 || daftar[p].penghuni == "-") {
+        cout << "Kamar tidak ditemukan atau sudah kosong.\n";
+        return;
+    }
+    int telat = hitungTunggakan(daftar[p], bacaBulan("Bulan keluar"));
+    if (telat > 0) {
+        cout << daftar[p].penghuni << " masih menunggak " << telat << " bulan, Rp"
+             << static_cast<long long>(telat) * daftar[p].tarif << "\n";
+    }
+    if (bacaBulat("Kosongkan kamar? 1 ya, 0 batal", 0, 1) == 0) {
+        cout << "Dibatalkan.\n";
+        return;
+    }
+    daftar[p].penghuni = "-";
+    daftar[p].lunasSampai = 0;
+    cout << "Kamar " << daftar[p].nomor << " sekarang kosong.\n";
 }
 
+// Satu baris: nomor tarif lunasSampai nama. Berkas belum ada bukan error.
 int muatDaftar(Kamar daftar[], string nama_berkas, int& dilewati) {
-    (void)daftar;
-    (void)nama_berkas;
-    (void)dilewati;
-    return 0;
+    ifstream masuk(nama_berkas);
+    if (!masuk.is_open()) {
+        return 0;
+    }
+    int jumlah = 0;
+    string baris;
+    while (getline(masuk, baris)) {
+        if (!baris.empty() && baris.back() == '\r') {
+            baris.pop_back();
+        }
+        if (baris.empty()) {
+            continue;
+        }
+        istringstream pecah(baris);
+        Kamar k;
+        bool sah = static_cast<bool>(pecah >> k.nomor >> k.tarif >> k.lunasSampai);
+        sah = sah && static_cast<bool>(getline(pecah >> ws, k.penghuni));
+        sah = sah && k.nomor >= 1 && k.nomor <= 999
+                  && k.tarif >= TARIF_MIN && k.tarif <= TARIF_MAKS;
+        if (sah && k.penghuni == "-") {
+            sah = k.lunasSampai == 0;
+        } else if (sah) {
+            sah = k.lunasSampai >= TAHUN_MIN * 12 - 1 && k.lunasSampai <= BATAS_LUNAS;
+        }
+        if (sah && jumlah < MAKS && cariKamar(daftar, jumlah, k.nomor) == -1) {
+            daftar[jumlah] = k;
+            jumlah++;
+        } else {
+            dilewati++;
+        }
+    }
+    return jumlah;
 }
 
 bool simpanDaftar(const Kamar daftar[], int jumlah, string nama_berkas) {
-    (void)daftar;
-    (void)jumlah;
-    (void)nama_berkas;
-    cout << "[belum dirinci] simpanDaftar\n";
-    return false;
+    ofstream keluar(nama_berkas);
+    if (!keluar.is_open()) {
+        return false;
+    }
+    for (int i = 0; i < jumlah; i++) {
+        keluar << daftar[i].nomor << ' ' << daftar[i].tarif << ' '
+               << daftar[i].lunasSampai << ' ' << daftar[i].penghuni << '\n';
+    }
+    keluar.close();
+    return !keluar.fail();
 }
